@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nebula — Ship faster. Scale infinitely.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #06060a;
+    --bg-2: #0b0b14;
+    --surface: rgba(255, 255, 255, 0.04);
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #f4f4f8;
+    --muted: #9a9ab0;
+    --accent: #7c5cff;
+    --accent-2: #ff4d6c;
+    --cyan: #22d3ee;
+    --pink: #f472b6;
+    --violet: #8b5cf6;
+    --radius: 20px;
+    --maxw: 1180px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Animated aurora background */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124, 92, 255, 0.25), transparent 60%);
+  }
+  .aurora::before, .aurora::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.55;
+    animation: float 18s ease-in-out infinite;
+  }
+  .aurora::before {
+    width: 540px; height: 540px;
+    background: radial-gradient(circle, #7c5cff, transparent 70%);
+    top: -120px; left: -80px;
+  }
+  .aurora::after {
+    width: 480px; height: 480px;
+    background: radial-gradient(circle, #22d3ee, transparent 70%);
+    bottom: -160px; right: -60px;
+    animation-delay: -9s;
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(40px, 60px) scale(1.15); }
+  }
+  .grid-overlay {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 100% 60% at 50% 0%, #000 40%, transparent 80%);
+  }
+
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(16px);
+    background: rgba(6, 6, 10, 0.6);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk'; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em; }
+  .logo-mark {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--violet), var(--cyan));
+    box-shadow: 0 0 24px rgba(124, 92, 255, 0.6);
+  }
+  .nav-links { display: flex; gap: 34px; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.92rem; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta { display: flex; gap: 12px; align-items: center; }
+
+  .btn {
+    font-family: inherit; font-weight: 600; font-size: 0.92rem;
+    padding: 11px 22px; border-radius: 12px; border: none; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    transition: transform 0.15s ease, box-shadow 0.25s ease, background 0.2s;
+  }
+  .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--violet), #6366f1);
+    color: #fff;
+    box-shadow: 0 8px 30px rgba(124, 92, 255, 0.45);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(124, 92, 255, 0.6); }
+
+  /* Hero */
+  header.hero { padding: 90px 0 70px; text-align: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 16px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 0.82rem; color: var(--muted); margin-bottom: 28px;
+  }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #22d3ee; box-shadow: 0 0 10px #22d3ee; }
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.6rem, 7vw, 5rem);
+    line-height: 1.04; letter-spacing: -0.04em; font-weight: 700;
+    margin-bottom: 22px;
+  }
+  .grad-text {
+    background: linear-gradient(120deg, #c4b5fd, #22d3ee 50%, #f472b6);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { font-size: clamp(1.05rem, 2.2vw, 1.3rem); color: var(--muted); max-width: 620px; margin: 0 auto 38px; }
+  .hero-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .hero-cta .btn { padding: 15px 30px; font-size: 1rem; }
+
+  .trusted { margin-top: 64px; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .logos { display: flex; gap: 44px; justify-content: center; flex-wrap: wrap; margin-top: 22px; opacity: 0.6; font-family: 'Space Grotesk'; font-weight: 600; font-size: 1.1rem; }
+
+  /* Section */
+  section { padding: 90px 0; }
+  .eyebrow { color: var(--violet); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  h2 { font-family: 'Space Grotesk'; font-size: clamp(2rem, 4.5vw, 3rem); letter-spacing: -0.03em; line-height: 1.1; margin: 14px 0 16px; }
+  .section-head { max-width: 600px; margin-bottom: 54px; }
+  .section-head p { color: var(--muted); font-size: 1.08rem; }
+
+  /* Bento grid */
+  .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 30px;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s ease, border-color 0.3s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: rgba(124, 92, 255, 0.5); }
+  .card::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 0%), rgba(124,92,255,0.12), transparent 40%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .card:hover::after { opacity: 1; }
+  .card.tall { grid-row: span 2; }
+  .card.wide { grid-column: span 2; }
+  .icon {
+    width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center;
+    background: linear-gradient(135deg, rgba(124,92,255,0.25), rgba(34,211,238,0.15));
+    border: 1px solid var(--border); margin-bottom: 18px; font-size: 1.4rem;
+  }
+  .card h3 { font-size: 1.2rem; font-family: 'Space Grotesk'; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .card p { color: var(--muted); font-size: 0.95rem; }
+  .big-stat { font-family: 'Space Grotesk'; font-size: 3.4rem; font-weight: 700; line-height: 1; margin: 8px 0; }
+
+  /* Stats strip */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .stat { text-align: center; padding: 30px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .stat .num { font-family: 'Space Grotesk'; font-size: 2.6rem; font-weight: 700; }
+  .stat .lbl { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+  /* CTA band */
+  .cta-band {
+    text-align: center; border-radius: 28px; padding: 70px 30px;
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(circle at 30% 20%, rgba(124,92,255,0.25), transparent 50%),
+      radial-gradient(circle at 70% 80%, rgba(34,211,238,0.18), transparent 50%),
+      var(--bg-2);
+    position: relative; overflow: hidden;
+  }
+  .cta-band h2 { font-size: clamp(2rem, 5vw, 3.4rem); }
+  .cta-band p { color: var(--muted); max-width: 480px; margin: 12px auto 30px; }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--border); padding: 50px 0 40px; margin-top: 40px; }
+  .foot-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 30px; }
+  .foot-col h4 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 14px; }
+  .foot-col a { display: block; color: var(--text); opacity: 0.75; text-decoration: none; font-size: 0.92rem; margin-bottom: 9px; transition: opacity 0.2s; }
+  .foot-col a:hover { opacity: 1; }
+  .foot-bottom { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 0.85rem; }
+
+  /* Reveal animation */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 860px) {
+    .nav-links { display: none; }
+    .bento { grid-template-columns: 1fr; }
+    .card.tall, .card.wide { grid-row: auto; grid-column: auto; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+  <div class="aurora"></div>
+  <div class="grid-overlay"></div>
+
+  <nav>
+    <div class="wrap nav-inner">
+      <div class="logo"><span class="logo-mark"></span> Nebula</div>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#stats">Performance</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#docs">Docs</a></li>
+      </ul>
+      <div class="nav-cta">
+        <a href="#" class="btn btn-ghost">Sign in</a>
+        <a href="#" class="btn btn-primary">Get started</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero wrap">
+    <div class="reveal in">
+      <span class="pill"><span class="dot"></span> v2.5 — now with edge AI inference</span>
+      <h1>Ship faster.<br><span class="grad-text">Scale infinitely.</span></h1>
+      <p class="sub">The developer platform that turns your ideas into production-grade apps — deployed to the edge in seconds, not sprints.</p>
+      <div class="hero-cta">
+        <a href="#" class="btn btn-primary">Start building free →</a>
+        <a href="#" class="btn btn-ghost">▶ Watch demo</a>
+      </div>
+    </div>
+    <div class="trusted reveal">Trusted by teams at</div>
+    <div class="logos reveal">
+      <span>Vercel</span><span>Linear</span><span>Stripe</span><span>Raycast</span><span>Notion</span>
+    </div>
+  </header>
+
+  <section id="features" class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Built for builders</span>
+      <h2>Everything you need,<br>nothing you don't.</h2>
+      <p>A unified platform that handles infrastructure, so you can stay in flow and focus on shipping.</p>
+    </div>
+    <div class="bento">
+      <div class="card tall reveal">
+        <div class="icon">⚡</div>
+        <h3>Instant deploys</h3>
+        <p>Push to git and your app is live globally in under 3 seconds. Zero config, zero downtime, infinite rollbacks.</p>
+        <div class="big-stat grad-text">2.4s</div>
+        <p>average global deploy time</p>
+      </div>
+      <div class="card wide reveal">
+        <div class="icon">🌐</div>
+        <h3>Edge-native runtime</h3>
+        <p>Your code runs in 300+ locations milliseconds from every user. No cold starts, ever.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon">🔒</div>
+        <h3>Secure by default</h3>
+        <p>SOC 2, automatic TLS, and DDoS protection baked in.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon">🤖</div>
+        <h3>AI copilot</h3>
+        <p>Generate, refactor, and debug with an agent that knows your stack.</p>
+      </div>
+      <div class="card wide reveal">
+        <div class="icon">📊</div>
+        <h3>Realtime observability</h3>
+        <p>Traces, logs, and metrics in one pane — with anomaly alerts before your users notice.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="stats" class="wrap">
+    <div class="stats">
+      <div class="stat reveal"><div class="num grad-text">99.99%</div><div class="lbl">Uptime SLA</div></div>
+      <div class="stat reveal"><div class="num grad-text">300+</div><div class="lbl">Edge regions</div></div>
+      <div class="stat reveal"><div class="num grad-text">12M+</div><div class="lbl">Deploys / month</div></div>
+      <div class="stat reveal"><div class="num grad-text">40ms</div><div class="lbl">p95 latency</div></div>
+    </div>
+  </section>
+
+  <section id="pricing" class="wrap">
+    <div class="cta-band reveal">
+      <span class="eyebrow">Start free, scale when ready</span>
+      <h2>Build the future<br>this weekend.</h2>
+      <p>No credit card. No sales call. Just your first deploy in the next five minutes.</p>
+      <div class="hero-cta">
+        <a href="#" class="btn btn-primary">Get started free →</a>
+        <a href="#" class="btn btn-ghost">Talk to sales</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col" style="max-width:260px">
+        <div class="logo" style="margin-bottom:14px"><span class="logo-mark"></span> Nebula</div>
+        <p style="color:var(--muted);font-size:0.92rem">The edge platform for ambitious teams. Built by developers, for developers.</p>
+      </div>
+      <div class="foot-col"><h4>Product</h4><a href="#">Features</a><a href="#">Pricing</a><a href="#">Changelog</a><a href="#">Docs</a></div>
+      <div class="foot-col"><h4>Company</h4><a href="#">About</a><a href="#">Blog</a><a href="#">Careers</a><a href="#">Contact</a></div>
+      <div class="foot-col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Security</a></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Nebula Inc. All rights reserved.</span>
+      <span>Crafted with ✦ on the edge</span>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // Spotlight follow on cards
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('mousemove', (ev) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', ((ev.clientX - r.left) / r.width * 100) + '%');
+        card.style.setProperty('--my', ((ev.clientY - r.top) / r.height * 100) + '%');
+      });
+    });
+  </script>
+</body>
+</html>
